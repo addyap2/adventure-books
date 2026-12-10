@@ -170,6 +170,8 @@ const bookLangPick = (line = {}) =>
   Object.entries(LANG_NAMES).filter(([code]) => line[code]).map(([code, name]) =>
     `<button type="button" dir="${code === "ar" ? "rtl" : "ltr"}" aria-pressed="${code === "en"}" data-code="${code}"${code === "en" ? ' class="on"' : ""}>${name}</button>`).join("") +
   "</div>";
+// The image renderIntro() in index.html puts on the reader's opening cover; keep in step.
+const readerCover = (e) => e.art?.cover || (e.series === "new-city" ? "/cover-station.svg" : `/cover-${encodeURIComponent(e.slug)}.png`);
 // three.js and its bloom passes only draw the procedural night scene, which a
 // book with its own cover never shows (book.html boot() returns early on .has-art).
 const THREE_SCRIPTS = /<!-- postprocessing[\s\S]*?-->\s*|<script src="https:\/\/(?:cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js|cdn\.jsdelivr\.net\/npm\/three@)[^"]*"><\/script>\s*/g;
@@ -252,7 +254,16 @@ for (const e of episodes) {
     .replace(/(<meta name="twitter:title" content=")[^"]*(">)/, `$1${attr(e.title)} — English Reading Adventures$2`)
     .replace(/(<meta name="twitter:description" content=")[^"]*(">)/, `$1${attr(desc)}$2`)
     .replace(/(<meta name="twitter:image" content=")[^"]*(">)/, `$1${og}$2`)
-    .replace(/<body>/, `<body>\n<script>window.__WM_READER_BOOK=${JSON.stringify(e.file)}</script>`);
+    .replace(/<body>/, `<body>\n<script>window.__WM_READER_BOOK=${JSON.stringify(e.file)}</script>`)
+    // boot() fetches manifest → lexicon → episode one after another before the cover
+    // can paint; start all four downloads with the HTML instead. URLs must match the
+    // fetches exactly (relative to <base href="/books/">), and as="fetch" needs crossorigin.
+    .replace("</head>", [
+      `<link rel="preload" href="${PREFIX}/manifest.json" as="fetch" crossorigin>`,
+      `<link rel="preload" href="${PREFIX}/${manifest.lexicon}" as="fetch" crossorigin>`,
+      `<link rel="preload" href="${PREFIX}/${e.file}" as="fetch" crossorigin>`,
+      `<link rel="preload" href="${attr(readerCover(e))}" as="image">`,
+      "</head>"].join("\n"));
   await writeHtml(join(DIST, "read", `${e.slug}.html`), reader);
 }
 
