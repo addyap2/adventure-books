@@ -208,6 +208,7 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <nav class="aa-bar" aria-label="Antony Addy">
   <a class="aa-bar-home" href="https://www.antonyaddy.com/"><img class="aa-bar-mark" src="https://www.antonyaddy.com/brand/antony-addy-logo-white.svg" alt="Antony Addy" width="47" height="24"></a>
   <ul class="aa-bar-services" lang="en">
@@ -222,7 +223,7 @@
   <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>English Reading Adventures</a>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
   <section class="hero">
     <div class="wrap">
       <div class="hero-copy">
@@ -263,8 +264,9 @@
     </div>
   </section>
 
-  <section class="how">
+  <section class="how" aria-labelledby="howTitle">
     <div class="wrap">
+      <h2 class="sr-only" id="howTitle">How it works</h2>
       <div class="how-grid" id="howGrid">
         <div class="step">
           <span class="n">01</span>

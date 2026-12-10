@@ -323,7 +323,8 @@
     border-radius:20px; box-shadow:var(--shadow); padding:22px 22px 20px; z-index:61; text-align:center;
     font-family:ui-sans-serif,system-ui,sans-serif; transition:opacity .2s, transform .2s; }
   .modal.on { opacity:1; pointer-events:auto; transform:translate(-50%,-50%) scale(1); }
-  .modal h3 { margin:0 0 6px; font-size:18px; }
+  .modal h2 { margin:0 0 6px; font-size:18px; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   .modal p { margin:0 0 16px; color:var(--muted); font-size:13.5px; }
   .qr { display:grid; place-items:center; min-height:172px; margin-bottom:14px; }
   .qr img { width:180px; height:180px; image-rendering:pixelated; border-radius:8px;
@@ -471,6 +472,7 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <nav class="aa-bar" aria-label="Antony Addy">
   <a class="aa-bar-home" href="https://www.antonyaddy.com/"><img class="aa-bar-mark" src="https://www.antonyaddy.com/brand/antony-addy-logo-white.svg" alt="Antony Addy" width="47" height="24"></a>
   <ul class="aa-bar-services" lang="en">
@@ -480,16 +482,16 @@
   </ul>
 </nav>
 <script>document.body.dataset.page="reader";</script>
-<div class="bar">
+<header class="bar">
   <button class="iconbtn" id="back" hidden aria-label="Back to the library">←</button>
   <span class="brand"><span class="dot"></span><span id="brand">English Reading Adventures</span></span>
   <button class="iconbtn view-toggle" id="viewToggle" type="button" hidden aria-label="Switch to book view" title="Switch to book view">▤</button>
   <button class="iconbtn" id="theme" aria-label="Switch to light theme">☀</button>
   <button class="iconbtn" id="cog" aria-label="Settings">Aa</button>
   <div class="progress" id="progress"></div>
-</div>
+</header>
 
-<main id="main"><div class="loading-state" role="status">Opening your library…</div></main>
+<main id="main" tabindex="-1"><div class="loading-state" role="status">Opening your library…</div></main>
 
 <div class="gloss" id="gloss" role="region" aria-label="Word help" aria-live="polite" inert></div>
 
@@ -515,7 +517,7 @@
 
 <div class="modal-scrim" id="hoScrim"></div>
 <div class="modal" id="handoff" role="dialog" aria-label="Continue on another device">
-  <h3>Continue on another device</h3>
+  <h2>Continue on another device</h2>
   <p>Scan with your phone's camera, or copy the link. It opens the story right where you are.</p>
   <div class="qr" id="hoQR"></div>
   <div class="ho-link"><input id="hoLink" readonly aria-label="Resume link"><button id="hoCopy">Copy</button></div>
@@ -937,6 +939,9 @@ $("theme").onclick=()=>{
   savePrefs({...loadPrefs(), theme:next}); applyTheme(next);
 };
 
+// <base href> makes the skip link's "#main" point at the library page, so move focus here instead.
+document.querySelector(".skip-link")?.addEventListener("click",e=>{e.preventDefault();$("main").focus();});
+
 async function boot(){
   applyReadingView(loadPrefs().readingView);
   applyTheme(loadPrefs().theme==="dark" ? "dark" : "light");
@@ -1024,6 +1029,7 @@ function renderHome(){
       <div class="row"><span>Word help</span><select class="sel" id="homeLang" aria-label="Word help language">${langOpts}</select></div>
     </div>
     <div class="filters"><span class="lbl">Browse</span>${viewSeg}</div>
+    <h2 class="sr-only">Books</h2>
     <div id="library"></div>`;
   $("homeLevel").querySelectorAll("button").forEach(b=>b.onclick=()=>{savePrefs({...loadPrefs(),level:b.dataset.hl});renderHome();});
   $("homeLang").onchange=e=>applyLang(e.target.value);
@@ -1344,7 +1350,7 @@ function render(moveFocus=true,turn=false,turnDirection=1){
   if(n.ending){
     seen.add(n.id);saveSeen();
     const label={good:"A good ending",neutral:"An open ending",bad:"A difficult ending"}[n.ending]||"The End";
-    inner=`<div class="reading-page end"><div class="reading-kicker">${label}</div>
+    inner=`<div class="reading-page end"><h1 class="sr-only">${BOOK.title}</h1><div class="reading-kicker">${label}</div>
       <h2 class="moment-heading" id="sectionTitle" tabindex="-1">${scene.title}</h2>
       <div class="para">${markup(at(n.text)||"")}</div>${meaningHTML()}
       <section class="ending-collection" aria-label="Your ending collection"><h3>${found} of ${endings.length} endings discovered</h3>
@@ -1354,7 +1360,7 @@ function render(moveFocus=true,turn=false,turnDirection=1){
       <button class="cover-link" id="backCover">Back to the story cover</button></div>`;
   }else{
     const visible=(n.choices||[]).filter(c=>{const r=typeof c.requires==="string"?[c.requires]:(c.requires||[]);return r.every(f=>flags.has(f));});
-    inner=`<div class="reading-page"><div class="reading-kicker">${n.id===BOOK.start?"Your adventure begins":"The story continues"}</div>
+    inner=`<div class="reading-page"><h1 class="sr-only">${BOOK.title}</h1><div class="reading-kicker">${n.id===BOOK.start?"Your adventure begins":"The story continues"}</div>
       <h2 class="moment-heading" id="sectionTitle" tabindex="-1">${scene.title}</h2><div class="para">${markup(at(n.text)||"")}</div>
       <section class="decision" aria-labelledby="decisionLabel"><h3 id="decisionLabel">Choose a path to turn the page</h3><div class="choices">${visible.map((c,i)=>`<button data-i="${i}"><span class="choice-letter" aria-hidden="true">${String.fromCharCode(65+i)}</span><span class="choice-text">${at(c.text)}</span><span class="choice-destination" aria-hidden="true">§ ${c.goto}</span>${arrowIcon}</button>`).join("")}</div></section>
       ${meaningHTML()}</div>`;
