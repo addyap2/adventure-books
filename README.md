@@ -30,10 +30,10 @@ The reader presents each story section as a numbered book page. A choice turns t
 destination section; Previous page restores the earlier section and its story flags.
 The paper and night themes, text size, reading level, word help, and last position are
 remembered on the device. The link/QR handoff also carries the latest part of the path.
-After `npm run build`, serve `dist/` at port 8874 (for example,
-`python3 -m http.server 8874 --directory dist`) and run `npm run test:reader`.
-The browser check covers page turns, back navigation, saved story flags, resuming,
-and text controls in Chromium and WebKit.
+After `npm run build`, run `npm run test:reader`; it serves `dist/` itself (set
+`READER_TEST_URL` to test a running site instead). The browser check covers page
+turns, back navigation, saved story flags, resuming, and text controls in Chromium
+and WebKit. `npm run test:a11y` scans the built site with axe-core. CI runs both.
 
 ## Working on it
 
