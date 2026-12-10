@@ -8,6 +8,7 @@
     "build": "node scripts/check-contrast.mjs && node scripts/build-site.mjs",
     "validate": "python3 scripts/build_book.py --series content/ --lexicon content/lexicon.json && node scripts/check-contrast.mjs",
     "test:reader": "node tests/book-reader.mjs",
+    "test:a11y": "node tests/a11y.mjs",
     "dev": "npm run build && npx --yes serve dist",
     "build:illustrations": "node scripts/build-illustrations.mjs",
     "build:social": "node scripts/build-collection-social.mjs"
@@ -17,6 +18,7 @@
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
+    "axe-core": "^4.14.1",
     "playwright": "^1.49.1",
     "svgo": "^4.1.0"
   }

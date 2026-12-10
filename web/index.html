@@ -358,7 +358,7 @@
   .stamps i, .art .tag, .home-hero .kicker { font-family:var(--mono) !important; font-weight:400; }
   .kicker, .home-hero .kicker { color:var(--accent); font-weight:400; letter-spacing:.28em; }
   .meaning button, .again button, .end h2, .end p, .book-cta,
-  .chipbtn, .row>span, select#lang { font-family:var(--grot) !important; }
+  .chipbtn, .row>span, .row>label, select#lang { font-family:var(--grot) !important; }
 
   .pnum { font-family:var(--serif); font-weight:500;
     color:hsl(var(--hue,190) 55% 68%); }
@@ -501,8 +501,8 @@
   <div class="grab"></div>
   <div class="row"><span>Reading level</span><span class="seg" id="segLevel"></span></div>
   <div class="row"><span>Reading view</span><span class="seg" id="segView"><button type="button" data-reading-view="story">Story</button><button type="button" data-reading-view="book">Book</button></span></div>
-  <div class="row"><span>Text size</span><span class="text-size-control"><button class="chipbtn" id="textSmaller" aria-label="Make story text smaller">A−</button><output id="textSizeValue" aria-live="polite">100%</output><button class="chipbtn" id="textLarger" aria-label="Make story text larger">A+</button></span></div>
-  <div class="row"><span>Word help</span>
+  <div class="row"><span>Text size</span><span class="text-size-control"><button class="chipbtn" id="textSmaller" aria-label="A− make story text smaller">A−</button><output id="textSizeValue" aria-live="polite">100%</output><button class="chipbtn" id="textLarger" aria-label="A+ make story text larger">A+</button></span></div>
+  <div class="row"><label for="lang">Word help</label>
     <select class="sel" id="lang">
       <option value="">English only</option>
       <option value="fr">Français</option><option value="es">Español</option>
@@ -1371,7 +1371,7 @@ function render(moveFocus=true,turn=false,turnDirection=1){
   if(oldBookPage&&matchMedia("(max-width:760px)").matches) oldBookPage._scrollTop=old.querySelector(".reading-page").scrollTop;
   const epoch=renderEpoch;
   const paint=()=>{
-    $("main").innerHTML=`<div class="reader-heading"><span class="eyebrow">Your adventure · Episode ${pad(BOOK.episode)}</span><button class="level-shortcut" id="levelShortcut" aria-label="Change reading level: ${level}">${level}<span> · ${levelDescriptions[level]||level}</span></button></div>
+    $("main").innerHTML=`<div class="reader-heading"><span class="eyebrow">Your adventure · Episode ${pad(BOOK.episode)}</span><button class="level-shortcut" id="levelShortcut" aria-label="${level} · ${levelDescriptions[level]||level}, change reading level">${level}<span> · ${levelDescriptions[level]||level}</span></button></div>
       <article class="card moment-card${n.ending?' is-end':''}${turn?' page-arriving':''}" data-node="${n.id}" aria-labelledby="sectionTitle">
       <figure class="moment-visual"><div class="art"><img src="${scene.source}" alt="" loading="eager"></div><div class="scene-label">${n.ending?'The end':'An adventure in English'}</div>
       <figcaption class="scene-caption"><strong>${BOOK.title}</strong><span>${n.ending?'One ending. More possibilities.':'A story shaped by your choices.'}</span></figcaption></figure>${inner}</article>
