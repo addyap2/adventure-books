@@ -212,3 +212,12 @@ body[data-page] .langpick button.langpick-toggle{display:none}
 .trainer-cta a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:8px;background:#2f5d50;color:#fff;font:600 15px/1 var(--grot,system-ui,sans-serif);text-decoration:none}
 .trainer-cta a:hover{background:#244a3f}
 .trainer-cta a:focus-visible{outline:3px solid #2f5d50;outline-offset:3px}
+
+/* Skip link: first Tab stop on every page, hidden until focused. */
+.skip-link{position:absolute;left:12px;top:-100px;z-index:100;padding:10px 16px;border-radius:8px;background:#fff;color:#1d1b19;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 16px #0003}
+.skip-link:focus{top:12px;outline:2px solid #2f5d50;outline-offset:2px}
+main:focus{outline:none}
+
+/* Section numbers on the light book sections: each book's accent is tuned for the dark
+   hero, so mix it with ink to keep at least 3:1 on #f6f3ee (lowest across books: 3.48). */
+body[data-page="book"] .snum b{color:color-mix(in srgb,var(--amber) 55%,#1d1b19)}
