@@ -5,7 +5,9 @@ const require = createRequire(import.meta.url);
 const { chromium, webkit } = require(process.env.PW_DIR
   ? process.env.PW_DIR + "/node_modules/playwright"
   : "playwright");
-const base = process.env.READER_TEST_URL || "http://127.0.0.1:8874/books/read.html";
+// READER_TEST_URL points the test at a running site; by default it serves dist/ itself.
+const local = process.env.READER_TEST_URL ? null : await (await import("./serve-dist.mjs")).serveDist();
+const base = process.env.READER_TEST_URL || local.origin + "/books/read";
 
 for (const [engineName, engine] of [["Chromium", chromium], ["WebKit", webkit]]) {
   const browser = await engine.launch();
@@ -55,3 +57,4 @@ for (const [engineName, engine] of [["Chromium", chromium], ["WebKit", webkit]])
   }
   await browser.close();
 }
+local?.close();

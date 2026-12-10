@@ -2,35 +2,16 @@
 // Serves dist/ itself, then checks the library, every book page, every reader
 // landing page and the reading view, at phone and desktop width. Fails on any
 // WCAG 2.0, 2.1 or 2.2 A/AA violation.
-import { createServer } from "node:http";
-import { readFile, readdir, stat } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { extname, join, normalize } from "node:path";
+import { join } from "node:path";
+import { DIST, serveDist } from "./serve-dist.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const AXE = require.resolve("axe-core/axe.min.js");
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-const DIST = new URL("../dist", import.meta.url).pathname;
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
-
-// Static server with Vercel's clean URLs: /books/b/x serves dist/books/b/x.html,
-// /books serves dist/books/index.html. The query string is kept, unlike `serve`.
-async function resolveFile(pathname) {
-  const base = join(DIST, normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, ""));
-  for (const candidate of [base, base + ".html", join(base, "index.html")]) {
-    try { if ((await stat(candidate)).isFile()) return candidate; } catch {}
-  }
-  return null;
-}
-const server = createServer(async (req, res) => {
-  const file = await resolveFile(new URL(req.url, "http://x").pathname);
-  if (!file) { res.writeHead(404).end("not found"); return; }
-  res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
-  res.end(await readFile(file));
-});
-await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-const origin = `http://127.0.0.1:${server.address().port}`;
+const { origin, close } = await serveDist();
 
 const slugs = async dir => (await readdir(join(DIST, dir))).filter(f => f.endsWith(".html")).map(f => f.slice(0, -5)).sort();
 const pages = [
@@ -93,6 +74,6 @@ for (const width of [375, 1280]) {
   await context.close();
 }
 await browser.close();
-server.close();
+close();
 console.log(failures ? `\n${failures} page(s) with accessibility problems` : `\nAll ${pages.length * 2} scans passed`);
 process.exit(failures ? 1 : 0);
