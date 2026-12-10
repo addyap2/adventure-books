@@ -159,6 +159,20 @@ const tmpl = await readFile(join(ROOT, "web", "book.html"), "utf8");
 const attr = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const htmlText = (s) => attr(s).replace(/>/g, "&gt;");
 const readerTmpl = await readFile(join(ROOT, "web", "index.html"), "utf8");
+// The introduction's language picker, written into the page so the hero has its
+// final height on first paint. book.html's buildLangPick() rebuilds the same
+// markup and wires the clicks; keep the two in step.
+const LANG_NAMES = { en: "English", fr: "Français", es: "Español", pt: "Português", it: "Italiano", de: "Deutsch", ru: "Русский", ar: "العربية", zh: "中文" };
+const GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c2.6 2.8 2.6 15.6 0 18.4M12 2.8c-2.6 2.8-2.6 15.6 0 18.4"/></svg>';
+const bookLangPick = (line = {}) =>
+  '<button type="button" class="langpick-toggle" aria-expanded="false" aria-controls="bookLanguageOptions"><span>Read this introduction in your language</span><span aria-hidden="true">⌄</span></button>' +
+  `<div class="langpick-options" id="bookLanguageOptions"><span class="lp-lbl">${GLOBE}<span>View this introduction in</span></span>` +
+  Object.entries(LANG_NAMES).filter(([code]) => line[code]).map(([code, name]) =>
+    `<button type="button" dir="${code === "ar" ? "rtl" : "ltr"}" aria-pressed="${code === "en"}" data-code="${code}"${code === "en" ? ' class="on"' : ""}>${name}</button>`).join("") +
+  "</div>";
+// three.js and its bloom passes only draw the procedural night scene, which a
+// book with its own cover never shows (book.html boot() returns early on .has-art).
+const THREE_SCRIPTS = /<!-- postprocessing[\s\S]*?-->\s*|<script src="https:\/\/(?:cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js|cdn\.jsdelivr\.net\/npm\/three@)[^"]*"><\/script>\s*/g;
 await mkdir(join(DIST, "b"), { recursive: true });
 await mkdir(join(DIST, "read"), { recursive: true });
 for (const e of episodes) {
@@ -185,13 +199,19 @@ for (const e of episodes) {
   const boundary = html.indexOf('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js');
   if (boundary < 0) throw new Error("Book template script boundary missing");
   let body = html.slice(0, boundary);
-  const scripts = html.slice(boundary);
+  let scripts = html.slice(boundary);
   const headline = htmlText(book.identity?.hero?.line?.en || e.title);
   const sub = htmlText(book.identity?.hero?.sub || "A story where you are the hero — and every choice turns you to a new page.");
+  // Same rule as loadBook() in book.html, so long headlines get their smaller size on first paint.
+  const longHeadline = (book.identity?.hero?.line?.en || e.title).length > 75;
   body = body
+    .replace('<h1 class="lede">', longHeadline ? '<h1 class="lede long">' : '<h1 class="lede">')
     .replace(/(<span class="sr-only">)[^<]*(<\/span>)/, `$1${headline}$2`)
     .replace(/(<span class="morph" aria-hidden="true" id="morph">)[^<]*(<\/span>)/, `$1${headline}$2`)
     .replace(/(<p class="sub">)[\s\S]*?(<\/p>)/, `$1${sub}$2`)
+    .replace('<div class="langpick" id="bookLangPick" role="group" aria-label="Show this introduction in your language"></div>',
+      `<div class="langpick" id="bookLangPick" role="group" aria-label="Show this introduction in your language">${bookLangPick(book.identity?.hero?.line)}</div>`)
+    .replace('<span class="langcode" id="langcode" aria-hidden="true"></span>', '<span class="langcode" id="langcode" aria-hidden="true" style="display:none"></span>')
     // Clean reader URLs: vercel.json redirects /read/<slug>.html to /read/<slug>.
     .replaceAll('/read.html?book=episode-01.json&amp;', `/read/${e.slug}?`)
     .replaceAll('/read.html?book=episode-01.json', `/read/${e.slug}`)
@@ -199,6 +219,7 @@ for (const e of episodes) {
   const cover = e.art?.cover || `/cover-${e.slug}.png`;
   if (existsSync(join(ROOT, "web", cover.slice(1)))) {
     const focal = e.art?.focal || e.identity?.cover?.focal || "center";
+    scripts = scripts.replace(THREE_SCRIPTS, "");
     body = body.replace('class="stage" id="stage"', 'class="stage has-art" id="stage"')
       .replace('id="art" data-depth="0.05" aria-hidden="true"',
         `id="art" data-depth="0.05" aria-hidden="true" style="background-image:url('${attr(cover)}');background-position:${attr(focal)}"`);

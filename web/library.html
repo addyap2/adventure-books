@@ -96,12 +96,6 @@
   /* The selected page language fades into place when a visitor chooses it. */
   .morph{transition:opacity .4s ease}
   .morph.fading{opacity:0}
-  /* a clear, persistent cue that the copy is being shown in different languages */
-  .langpill{display:inline-flex;align-items:center;gap:9px;margin:18px 0 6px;
-    font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:7px 14px}
-  .langpill svg{width:15px;height:15px;color:var(--amber);flex:none}
-  .langpill b{color:var(--amber-hot);font-weight:500}
   /* clickable language selector — every language is one tap away, not a wait */
   .langpick{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;margin:24px 0 8px;max-width:550px}
   .langpick .lbl{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);
@@ -234,6 +228,23 @@
       <div class="hero-copy">
       <h1>English Reading Adventures</h1>
       <p class="byline">by Antony Addy</p>
+      <!-- In the page from the start so the hero keeps its height; the script below
+           wires the buttons (their order matches its S list). -->
+      <div class="langpick" role="group" aria-label="Show this page in your language">
+        <button type="button" class="langpick-toggle" aria-expanded="false" aria-controls="pageLanguageOptions"><span>Read this page in your language</span><span aria-hidden="true">⌄</span></button>
+        <div class="langpick-options" id="pageLanguageOptions">
+          <span class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c2.6 2.8 2.6 15.6 0 18.4M12 2.8c-2.6 2.8-2.6 15.6 0 18.4"/></svg><span>View this page in</span></span>
+          <button type="button" dir="ltr" aria-pressed="true" class="on">English</button>
+          <button type="button" dir="ltr" aria-pressed="false">Français</button>
+          <button type="button" dir="ltr" aria-pressed="false">Español</button>
+          <button type="button" dir="ltr" aria-pressed="false">Português</button>
+          <button type="button" dir="ltr" aria-pressed="false">Italiano</button>
+          <button type="button" dir="ltr" aria-pressed="false">Deutsch</button>
+          <button type="button" dir="ltr" aria-pressed="false">Русский</button>
+          <button type="button" dir="rtl" aria-pressed="false">العربية</button>
+          <button type="button" dir="ltr" aria-pressed="false">中文</button>
+        </div>
+      </div>
       <div class="hero-art" aria-hidden="true">
         <div class="hero-book">
           <div class="hero-book-cover">
@@ -244,10 +255,6 @@
       </div>
       <p class="mobile-summary" aria-hidden="true">Choose a story, read at your level, and decide what happens next.</p>
       <div id="heroMorph">
-        <p class="langpill morph" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c2.6 2.8 2.6 15.6 0 18.4M12 2.8c-2.6 2.8-2.6 15.6 0 18.4"/></svg>
-          <span class="lp-static">Shown in</span> <b id="hLang">English</b>
-        </p>
         <p class="tagline morph" id="hTag">Find your way, one story at a time.</p>
         <p class="intro morph" id="hIntro">Branching stories for people learning English, where you are the hero. The same story is written at three levels &mdash; so you read at A2, B1, or B2, switch level whenever you like, and still make the same choices as everyone else. Every word waits in your language when you need it.</p>
       </div>
@@ -441,31 +448,14 @@
       s3h:"点按任意单词", s3b:"就地看到它在你母语中的意思——先是英文，你的语言作为下面的安全网。"}
   ];
 
-  // Build a clickable selector so every language is one tap away.
-  var pill=document.querySelector(".langpill");
-  var pick=document.createElement("div");
-  pick.className="langpick"; pick.setAttribute("role","group");
-  pick.setAttribute("aria-label","Show this page in your language");
-  var pickToggle=document.createElement("button"); pickToggle.type="button";
-  pickToggle.className="langpick-toggle"; pickToggle.setAttribute("aria-expanded","false");
-  pickToggle.setAttribute("aria-controls","pageLanguageOptions");
-  pickToggle.innerHTML='<span>Read this page in your language</span><span aria-hidden="true">⌄</span>';
+  // The language selector is in the page markup; wire its toggle and buttons.
+  var pick=document.querySelector(".hero-copy .langpick");
+  var pickToggle=pick.querySelector(".langpick-toggle");
   pickToggle.addEventListener("click",function(){
     var open=pick.classList.toggle("open"); pickToggle.setAttribute("aria-expanded",String(open));
   });
-  pick.appendChild(pickToggle);
-  var pickOptions=document.createElement("div"); pickOptions.className="langpick-options"; pickOptions.id="pageLanguageOptions";
-  pick.appendChild(pickOptions);
-  var lbl=document.createElement("span"); lbl.className="lbl";
-  lbl.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c2.6 2.8 2.6 15.6 0 18.4M12 2.8c-2.6 2.8-2.6 15.6 0 18.4"/></svg><span>View this page in</span>';
-  pickOptions.appendChild(lbl);
-  var btns=S.map(function(s,idx){
-    var b=document.createElement("button"); b.type="button"; b.textContent=s.c;
-    b.setAttribute("dir", s.d); b.setAttribute("aria-pressed","false");
-    b.addEventListener("click", function(){ choose(idx); });
-    pickOptions.appendChild(b); return b;
-  });
-  if(pill && pill.parentNode){ pill.remove(); document.querySelector(".hero-copy .byline").after(pick); }
+  var btns=Array.prototype.slice.call(pick.querySelectorAll(".langpick-options button"));
+  btns.forEach(function(b,idx){ b.addEventListener("click", function(){ choose(idx); }); });
 
   var rtlEls = ids.map(function(k){ return el[k]; });
   function setActive(idx){ btns.forEach(function(b,k){ var on=k===idx;
